@@ -8,6 +8,20 @@ Elastic SIP → **kita pakai ConversationRelay** ✅ sudah di kode.
 > Semua langkah di bawah butuh akun/tangan Asel sendiri. Muse tidak daftar akun, tidak submit,
 > tidak pegang kredensial. Target: semua persiapan beres jauh sebelum deadline, submit tinggal klik.
 
+## Status 25 Des 2026 22:34 WIB (perintah Asel: "gas kalau gratis")
+
+- ✅ **Gratis terverifikasi** (rules resmi twilio.devpost.com/rules + docs Twilio):
+  entry "NO PURCHASE OR PAYMENT NECESSARY", akun Devpost gratis, Twilio trial
+  **tanpa kartu kredit** (30 hari, 75 menit voice), promo $25 gratis request
+  sebelum 22 Jan 2027 12:00 PT (fulfillment libur 23 Des–4 Jan).
+- ⚠️ **Catatan jujur:** ConversationRelay TIDAK tersedia di trial; promo dipakai
+  saat upgrade akun. Rules tidak menyebut upgrade butuh metode pembayaran atau
+  tidak — kalau saat redeem diminta kartu, STOP, jangan isi (syarat Asel: gratis).
+- ✅ **Repo publik live:** https://github.com/Zansky99/carerelay-voice-ai (MIT,
+  18/18 test lolos 25 Des). Langkah 4 selesai.
+- ⏳ Belum: register Devpost + join, akun Twilio trial (verifikasi HP Asel),
+  request promo, deploy Render free, nomor Twilio, video, submit.
+
 ## Checklist (urut, kerjakan dari atas)
 
 - [ ] **1. Register Devpost + join hackathon** — buat akun Devpost, klik Join di halaman
@@ -17,7 +31,7 @@ Elastic SIP → **kita pakai ConversationRelay** ✅ sudah di kode.
 - [ ] **3. Request promo code $25 — SEBELUM 22 Jan 2027** ⚠️ (fulfillment libur 23 Des–4 Jan,
       jadi request boleh sekarang tapi kredit mungkin baru masuk setelah 4 Jan; jangan tunggu
       mepet 22 Jan). Ikuti link/form promo di halaman Devpost hackathon.
-- [ ] **4. Push repo publik open-source** — buat repo GitHub publik (mis. `carerelay-voice-ai`),
+- [x] **4. Push repo publik open-source** — buat repo GitHub publik (mis. `carerelay-voice-ai`),
       push isi folder ini. LICENSE MIT sudah ada ✅. Pastikan `.env` TIDAK ikut (sudah di .gitignore).
 - [ ] **5. Deploy server** — Render (ada `render.yaml`, plan free) / Fly / Railway / VPS.
       Set env: `PUBLIC_BASE_URL=https://<app-kamu>` · opsional `TWILIO_ACCOUNT_SID`,
