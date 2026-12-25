@@ -20,7 +20,21 @@ Elastic SIP → **kita pakai ConversationRelay** ✅ sudah di kode.
 - ✅ **Repo publik live:** https://github.com/Zansky99/carerelay-voice-ai (MIT,
   18/18 test lolos 25 Des). Langkah 4 selesai.
 - ⏳ Belum: register Devpost + join, akun Twilio trial (verifikasi HP Asel),
-  request promo, deploy Render free, nomor Twilio, video, submit.
+  request promo, deploy (lihat di bawah), nomor Twilio, video, submit.
+- ❌ **Render GAGAL gratis:** akun baru diminta kartu kredit meski plan $0
+  (25 Des). Jangan isi kartu.
+- ✅ **Hosting gratis tanpa kartu terverifikasi (25 Des, halaman resmi):**
+  **Vercel Hobby** $0 tanpa kartu, WebSocket GA di Functions (socket maks
+  300 detik di Hobby — cukup buat 1 panggilan), adapter siap
+  (`api/index.js` + `vercel.json`, tes lokal 18/18 + /health ok).
+  Cadangan: **Railway Free** $5/bln usage tanpa kartu, Docker native
+  (`railway.toml` siap), tapi tidur saat idle.
+  Ditolak: Northflank (payment method wajib), Koyeb (FAQ resmi: kartu +
+  hold $29), HF Spaces Docker (sekarang butuh PRO berbayar), Deno Deploy
+  (free dibatasi sampai link kartu), Fly.io (trial 7 hari).
+- ⏳ Deploy tinggal: connect Vercel (satu tap Asel di link connector Muse)
+  lalu deploy repo ini, ATAU daftar Railway pakai GitHub. Verifikasi
+  `https://<app>/health` → `{"status":"ok",...}` sesudahnya.
 
 ## Checklist (urut, kerjakan dari atas)
 
@@ -33,7 +47,10 @@ Elastic SIP → **kita pakai ConversationRelay** ✅ sudah di kode.
       mepet 22 Jan). Ikuti link/form promo di halaman Devpost hackathon.
 - [x] **4. Push repo publik open-source** — buat repo GitHub publik (mis. `carerelay-voice-ai`),
       push isi folder ini. LICENSE MIT sudah ada ✅. Pastikan `.env` TIDAK ikut (sudah di .gitignore).
-- [ ] **5. Deploy server** — Render (ada `render.yaml`, plan free) / Fly / Railway / VPS.
+- [ ] **5. Deploy server** — **Vercel Hobby gratis tanpa kartu** (adapter
+      `api/index.js` + `vercel.json` siap; Fluid compute harus ON buat
+      WebSocket) atau Railway Free (`railway.toml` siap). Render jangan —
+      minta kartu.
       Set env: `PUBLIC_BASE_URL=https://<app-kamu>` · opsional `TWILIO_ACCOUNT_SID`,
       `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` (SMS asli), `HUMAN_ESCALATION_NUMBER` (nomor HP
       kamu buat demo eskalasi manusia), `LLM_*` kalau mau LLM assist (tidak wajib).

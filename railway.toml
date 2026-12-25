@@ -1,0 +1,10 @@
+# Railway Free plan (no credit card; $5/mo usage, sleeps when idle).
+# Deploy from GitHub repo; Railway injects PORT, app reads it.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 60
+restartPolicyType = "ON_FAILURE"
