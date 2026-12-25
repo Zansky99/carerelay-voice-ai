@@ -1,0 +1,26 @@
+{
+  "dependencies": {},
+  "description": "CareRelay \u2014 multilingual clinic triage and appointment hotline on Twilio ConversationRelay. Any phone. Any language. Care in minutes.",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "twilio",
+    "conversation-relay",
+    "voice-ai",
+    "healthcare",
+    "triage",
+    "multilingual"
+  ],
+  "license": "MIT",
+  "main": "src/server.js",
+  "name": "carerelay-voice-ai",
+  "scripts": {
+    "demo": "node scripts/simulate-call.js",
+    "smoke": "node scripts/smoke.js",
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

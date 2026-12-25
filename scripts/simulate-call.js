@@ -1,0 +1,51 @@
+// Simulate full calls locally — no phone, no Twilio account, no API key needed.
+// Usage: npm run demo
+import { createSession, handlePrompt, handleDtmf } from '../src/conversation.js';
+import { dashboardData } from '../src/dashboard.js';
+
+async function runCall(title, turns, lang = 'en') {
+  console.log(`\n=== ${title} ===`);
+  const session = createSession({ sessionId: `demo-${Date.now()}-${Math.random()}`, from: '+6281200000000', lang });
+  session.state = 'menu';
+  for (const turn of turns) {
+    if (turn.startsWith('dtmf:')) {
+      const r = await handleDtmf(session, turn.slice(5));
+      console.log(`[DTMF ${turn.slice(5)}]\n  CareRelay: ${r.texts.join(' ')}`);
+      continue;
+    }
+    console.log(`Caller: ${turn}`);
+    const r = await handlePrompt(session, turn, {});
+    console.log(`  CareRelay: ${r.texts.join(' ')}${r.action ? `  [${r.action}]` : ''}`);
+  }
+  return session;
+}
+
+await runCall('1) English triage -> urgent -> booking', [
+  'Hello, I have a fever and cough',
+  'three days',
+  '7',
+  'adult',
+  'Jakarta',
+  '1',
+  'My name is Alex Pratama',
+]);
+
+await runCall('2) Bahasa Indonesia: gejala -> booking', [
+  'Halo, saya demam dan batuk, tolong buatkan janji',
+  'dua hari',
+  '5',
+  'dewasa',
+  'Jakarta',
+  '1',
+  'Nama saya Sinta Dewi',
+], 'id');
+
+await runCall('3) Red flag (chest pain) -> emergency escalation', [
+  'I have chest pain and I cannot breathe',
+]);
+
+await runCall('4) DTMF: press 2 for Indonesian, then 0 for human', ['dtmf:2', 'dtmf:0']);
+
+const d = dashboardData({});
+console.log('\n=== Dashboard summary ===');
+console.log(JSON.stringify({ metrics: d.metrics, appointments: d.appointments.map((a) => a.code), smsOutbox: d.smsOutbox.length, escalations: d.escalations.map((e) => e.reason) }, null, 2));

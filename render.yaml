@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: carerelay-voice-ai
+    env: node
+    plan: free
+    buildCommand: echo "zero dependencies - nothing to build"
+    startCommand: node src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: PUBLIC_BASE_URL
+        sync: false
