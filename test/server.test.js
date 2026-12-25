@@ -56,7 +56,8 @@ test('HTTP routes: health, twiml, dashboard, sms cancel, 404', async () => {
   assert.match(await twimlRes.text(), /ConversationRelay/);
 
   const dash = await (await fetch(`${base}/dashboard`)).text();
-  assert.match(dash, /Operator dashboard/);
+  assert.match(dash, /One number\. Every emergency\. 23 languages\./);
+  assert.match(dash, /Appointments/);
 
   const sms = await (await fetch(`${base}/sms/incoming`, { method: 'POST', body: new URLSearchParams({ Body: 'CANCEL CR-XXXXXX', From: '+1555' }) })).text();
   assert.match(sms, /<Message>/);

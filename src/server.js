@@ -11,6 +11,8 @@ import { cancelAppointment, sendSmsFollowUp } from './tools.js';
 import { store, audit } from './store.js';
 import { t } from './i18n.js';
 import { llmConfigured } from './llm.js';
+import { SERVICES, SERVICE_IDS, serviceLabel } from './services.js';
+import { LANGUAGES } from './i18n.js';
 
 function baseUrl(req, env) {
   if (env.PUBLIC_BASE_URL) return env.PUBLIC_BASE_URL.replace(/\/$/, '');
@@ -38,11 +40,42 @@ export function createApp(env = process.env) {
       const path = url.pathname;
 
       if (req.method === 'GET' && path === '/health') {
-        return sendJson(res, 200, { status: 'ok', service: 'carerelay', mode: llmConfigured(env) ? 'llm-assisted' : 'deterministic-demo', uptimeSeconds: Math.round(process.uptime()), metrics: store.metrics });
+        return sendJson(res, 200, { status: 'ok', service: 'carerelay', mode: llmConfigured(env) ? 'llm-assisted' : 'deterministic-demo', uptimeSeconds: Math.round(process.uptime()), services: SERVICE_IDS, languages: Object.keys(LANGUAGES), metrics: store.metrics });
       }
-      if (req.method === 'GET' && (path === '/' || path === '/dashboard')) return send(res, 200, dashboardHtml(env), 'text/html; charset=utf-8');
+      if (req.method === 'GET' && (path === '/' || path === '/dashboard')) {
+        const filter = { service: url.searchParams.get('service') || '', priority: url.searchParams.get('priority') || '', status: url.searchParams.get('status') || '' };
+        return send(res, 200, dashboardHtml(env, filter), 'text/html; charset=utf-8');
+      }
       if (req.method === 'GET' && path === '/api/dashboard') return sendJson(res, 200, dashboardData(env));
       if (req.method === 'GET' && path === '/api/appointments') return sendJson(res, 200, dashboardData(env).appointments);
+      if (req.method === 'GET' && path === '/api/incidents') {
+        const f = { service: url.searchParams.get('service'), priority: url.searchParams.get('priority'), status: url.searchParams.get('status') };
+        const list = dashboardData(env).incidents.filter((i) =>
+          (!f.service || i.service === f.service) && (!f.priority || i.priority === f.priority) && (!f.status || i.status === f.status));
+        return sendJson(res, 200, list);
+      }
+      if (req.method === 'POST' && path === '/api/simulate') {
+        const body = JSON.parse(await readBody(req).catch(() => '{}') || '{}');
+        const lang = LANGUAGES[body.lang] ? body.lang : 'en';
+        const session = createSession({ sessionId: randomUUID(), from: '+15550000000', lang });
+        session.state = 'menu';
+        const turns = Array.isArray(body.turns) ? body.turns.slice(0, 20) : [];
+        let last = null;
+        // Optional service shortcut: first turn is the service keyword in English.
+        const script = body.service && SERVICES[body.service] && body.service !== 'clinic' && !turns.length
+          ? [serviceLabel(body.service, 'en')] : turns;
+        for (const turn of script) {
+          if (String(turn).startsWith('dtmf:')) last = await handleDtmf(session, String(turn).slice(5), env);
+          else last = await handlePrompt(session, String(turn), env);
+          if (last?.action) break;
+        }
+        return sendJson(res, 200, {
+          transcript: session.transcript, state: session.state, lang: session.lang,
+          service: session.service, action: last?.action || null,
+          incident: session.incident || null, appointment: session.appointment || null,
+          triage: session.triage || null,
+        });
+      }
 
       if (req.method === 'POST' && path === '/voice/incoming') {
         await readBody(req).catch(() => '');
@@ -71,7 +104,7 @@ export function createApp(env = process.env) {
         }
         return sendXml(res, smsReplyTwiml('CareRelay: call our hotline to book or check symptoms. Reply CANCEL <code> to cancel a booking.'));
       }
-      return sendJson(res, 404, { error: 'not found', routes: ['GET /health', 'GET /dashboard', 'POST /voice/incoming', 'WS /ws', 'POST /sms/incoming'] });
+      return sendJson(res, 404, { error: 'not found', routes: ['GET /health', 'GET /dashboard', 'GET /api/dashboard', 'GET /api/incidents', 'POST /api/simulate', 'POST /voice/incoming', 'WS /ws', 'POST /sms/incoming'] });
     } catch (err) {
       return sendJson(res, 500, { error: 'internal error' });
     }
@@ -117,7 +150,7 @@ export function createApp(env = process.env) {
             audit('call.error', { description: String(msg.description || '').slice(0, 200) });
           }
         } catch (err) {
-          conn.send(JSON.stringify({ type: 'text', token: 'Sorry, something went wrong. Press 0 to talk to a nurse.', last: true }));
+          conn.send(JSON.stringify({ type: 'text', token: 'Sorry, something went wrong. Press 0 to talk to a human operator.', last: true }));
         }
       };
       conn.onClose = () => { if (session) endSession(session); };

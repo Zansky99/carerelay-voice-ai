@@ -8,6 +8,21 @@ Elastic SIP → **kita pakai ConversationRelay** ✅ sudah di kode.
 > Semua langkah di bawah butuh akun/tangan Asel sendiri. Muse tidak daftar akun, tidak submit,
 > tidak pegang kredensial. Target: semua persiapan beres jauh sebelum deadline, submit tinggal klik.
 
+## Status 25 Des 2026 22:57 WIB (Asel: layanan diperbanyak, bahasa diperluas, web sebagus mungkin)
+
+- ✅ **Multi-layanan darurat:** klinik/booking + pemadam kebakaran (DTMF 4) + ambulans (5)
+  + polisi (6) + bencana alam/evakuasi+posko (7) + utilitas darurat gas/listrik/pipa (8).
+  Intake per layanan, triase prioritas critical/high/medium/low, kode insiden FR-/AM-/PO-/DS-/UT-,
+  unit contoh Jakarta/Nairobi/Manila/Mexico City, SMS konfirmasi + instruksi keselamatan.
+- ✅ **23 bahasa:** EN, ID, ES, Arab, Mandarin, Hindi, Portugis, Prancis, Jerman, Jepang,
+  Korea, Rusia, Italia, Belanda, Turki, Vietnam, Thai, Melayu, Tagalog, Bengali, Urdu,
+  Swahili, Polandia. Auto-detect aksara+kata kunci, ganti bahasa via suara / DTMF 1-2-3 /
+  `#`+kode dua digit, red-flag + kata kunci layanan per bahasa, dashboard tampil bahasa penelepon.
+- ✅ **Web operator kelas award:** peta dunia layanan, kartu 6 layanan interaktif, simulasi
+  panggilan live di web (pilih layanan+bahasa, transkrip berjalan), statistik animasi,
+  filter insiden layanan/prioritas/status, responsif HP. Ditulis memakai JarvisAI GPT Sol.
+- ✅ **Demo live:** https://carerelay-voice-ai-production.up.railway.app (Railway, gratis tanpa kartu).
+
 ## Status 25 Des 2026 22:34 WIB (perintah Asel: "gas kalau gratis")
 
 - ✅ **Gratis terverifikasi** (rules resmi twilio.devpost.com/rules + docs Twilio):
@@ -66,7 +81,7 @@ Elastic SIP → **kita pakai ConversationRelay** ✅ sudah di kode.
       submission buat ditelepon juri — pastikan tetap aktif & kredit cukup sampai penjurian selesai.**
 - [ ] **8. Rekam video demo YouTube ≤3 menit** — ikuti `DEMO-SCRIPT.md` detik-per-detik.
       Upload ke YouTube (public/unlisted sesuai aturan Devpost), judul:
-      `CareRelay — Multilingual Clinic Hotline on Twilio ConversationRelay`.
+      `CareRelay — One Number for Every Emergency in 23 Languages (Twilio ConversationRelay)`.
 - [ ] **9. Submit di Devpost SEBELUM 25 Jan 2027 17:00 PT (26 Jan 08:00 WIB)** — isi:
       nomor telepon/trigger buat juri, deskripsi (draft siap copy di bawah), link repo publik,
       link video YouTube. Submit **minimal 1 hari sebelum deadline**, jangan mepet.
@@ -76,10 +91,10 @@ Elastic SIP → **kita pakai ConversationRelay** ✅ sudah di kode.
 ## Draft deskripsi Devpost (bahasa Inggris, siap copy-paste)
 
 ### Project name
-CareRelay — Any phone. Any language. Care in minutes.
+CareRelay — One number. Every emergency. 23 languages.
 
 ### Tagline
-A multilingual clinic triage and appointment hotline on Twilio ConversationRelay — no app, no smartphone, no data plan.
+One phone number for clinic, fire, ambulance, police, disaster and utility emergencies — in 23 languages, on Twilio ConversationRelay. No app, no smartphone, no data plan.
 
 ### Inspiration
 Billions of people have a phone but no smartphone, no data plan, and no clinic app in their
@@ -88,57 +103,61 @@ wait until it gets worse. Voice is the most universal interface on Earth, so we 
 door to healthcare as a phone call.
 
 ### What it does
-Call the number and CareRelay greets you in English, Bahasa Indonesia, or Spanish — it
-auto-detects your language and can switch mid-call by voice or DTMF. It runs a structured
-symptom intake (symptom, duration, severity, age group), applies conservative deterministic
-triage (emergency / urgent within 24h / routine / self-care), and books you into the earliest
-real slot at a clinic that speaks your language, across our sample network in Jakarta, Nairobi,
-Manila, and Mexico City. You hear your booking code and receive an SMS confirmation; reply
-CANCEL <code> to cancel. Red-flag symptoms — chest pain, breathing difficulty, heavy bleeding,
-stroke signs, infant fever, and more, detected in all three languages — trigger immediate
-emergency guidance and human escalation from any point in the call. Saying "nurse" or pressing
-0 connects you to a human with your intake and triage handed over. Operators watch calls,
-bookings, escalations, and the SMS outbox on a live dashboard.
-
+Call one number and CareRelay answers in your language — 23 of them, auto-detected and
+switchable mid-call by voice or DTMF. Say what happened or press a key: clinic (symptom
+intake, conservative triage, real booking + SMS code), fire & rescue (location, scale,
+people trapped, hazards), ambulance (condition, conscious/breathing), police (incident,
+active threat, suspect), disaster relief (flood/earthquake/landslide, evacuation, nearest
+shelter), or utility emergency (gas leak, dangerous outage, burst pipe). Every report gets
+deterministic priority triage (critical/high/medium/low), an incident code, a dispatched
+sample response unit across Jakarta, Nairobi, Manila and Mexico City, spoken safety
+instructions while help travels, and an SMS confirmation. Red flags in every language —
+people trapped, weapons, chest pain, strong gas smell — escalate to a human immediately
+with structured handoff data. Operators get an award-grade web console: live world map,
+interactive service cards, in-browser call simulation in any service and language, incident
+filters, caller language, bookings, escalations and the SMS outbox.
 ### How we built it
-Twilio ConversationRelay (Deepgram transcription, Google TTS, multi-language `<Language>`
-tags, DTMF detection, interruptible streaming replies, mid-call language switching, and
-handoffData escalation to a human `<Dial>`) connected over WebSocket to a zero-dependency
-Node.js server — we even hand-rolled the RFC 6455 WebSocket layer, so the app deploys anywhere
-with a single `node src/server.js`. Safety is deterministic and unit-tested: red-flag detection,
-triage rules, and booking writes are pure functions. An optional pluggable LLM (any
-OpenAI-compatible API) may only classify intent into a strict allowlist — it can never override
-an emergency path or invent a booking, and the full flow runs with no API key at all. SMS
-follow-up uses the Twilio REST API when configured and queues visibly in the dashboard otherwise.
-18 automated tests plus an end-to-end smoke test drive a full simulated ConversationRelay call
-to a completed booking.
-
+Twilio ConversationRelay (Deepgram transcription, Google TTS, 23 multi-language
+`<Language>` tags, DTMF detection, interruptible streaming replies, mid-call language
+switching, and handoffData escalation to a human `<Dial>`) connected over WebSocket to a
+zero-dependency Node.js server — we even hand-rolled the RFC 6455 WebSocket layer, so the
+app deploys anywhere with a single `node src/server.js`. Safety is deterministic and
+unit-tested: service detection, red flags in 23 languages, priority triage, and
+incident/booking writes are pure functions. An optional pluggable LLM (any
+OpenAI-compatible API) may only classify intent into a strict allowlist — it can never
+override an emergency path or invent an incident, and the full flow runs with no API key at
+all. SMS follow-up uses the Twilio REST API when configured and queues visibly in the
+dashboard otherwise. Automated tests plus an end-to-end smoke test drive full simulated
+ConversationRelay calls to completed bookings and incidents, and the operator web itself
+can simulate live calls through the same engine.
 ### Challenges we ran into
-Making triage safe in three languages at once — red flags must fire in English, Indonesian, and
-Spanish, mid-sentence, from any dialogue state, without false comfort. We solved it by scanning
-every utterance against multilingual red-flag rules before the state machine ever sees it, and
-by keeping the LLM caged to intent classification only. We also wanted judges to be able to run
-everything with zero accounts and zero keys, which pushed us to the zero-dependency design.
-
+Making emergency routing safe in 23 languages at once — red flags must fire in Arabic,
+Mandarin, Hindi, Swahili and 19 more, mid-sentence, from any dialogue state, without false
+comfort, and negations like "no one trapped" must not read as critical. We solved it by
+scanning every utterance against multilingual deterministic rules before the state machine
+ever sees it, caging the LLM to intent classification only, and keeping a complete
+localized emergency core (intake, safety, escalation, SMS) for every language. We also
+wanted judges to run everything with zero accounts and zero keys, which pushed the
+zero-dependency design.
 ### Accomplishments that we're proud of
-A complete, safe, multilingual voice agent that a judge can call, book through, get an SMS from,
-and escalate out of — plus a codebase anyone can run in 30 seconds (`npm test`, `npm run demo`,
-`npm start`) with no installs and no secrets.
-
+A complete, safe, 23-language emergency relay a judge can call — book a clinic, report a
+fire in Indonesian, a flood with shelter guidance, a gas leak, or a robbery in Spanish —
+get an SMS, watch it land on a live world-map operator console, and escalate out to a
+human. Plus a codebase anyone can run in 30 seconds (`npm test`, `npm run demo`,
+`npm start`) with no installs and no secrets, already live on a free no-card host.
 ### What we learned
 ConversationRelay's language switching and handoffData make genuinely global, human-backed voice
 agents practical; and in healthcare, deterministic guardrails around the AI are a feature, not a
 limitation.
 
 ### What's next for CareRelay
-More languages (Swahili, Tagalog, Hindi, Arabic — each is one i18n entry), real EHR/booking
-integrations, reminder calls, WhatsApp follow-up, and clinic capacity signals so "earliest slot"
-reflects real queues.
-
+Real dispatch and EHR integrations per city, more languages (each is one registry entry),
+WhatsApp follow-up, USSD fallback for feature phones, and live responder-capacity signals.
 ### Built with
 Twilio ConversationRelay, Twilio Voice, Twilio SMS, Deepgram, Google TTS, Node.js
 
 ### Try it
-Call: **<ISI NOMOR TWILIO DI SINI>** — try booking in English, press 2 for Bahasa Indonesia,
-press 3 for Spanish, say "I have chest pain" for the emergency path, or press 0 for a human.
-Dashboard: **<ISI URL DASHBOARD DI SINI>**
+Call: **<ISI NOMOR TWILIO DI SINI>** — book a clinic in English, press 2 for Bahasa Indonesia,
+say "kebakaran" for fire, press 7 for disaster, say your language name for 23 languages,
+say "I have chest pain" for the emergency path, or press 0 for a human.
+Dashboard + live simulation: https://carerelay-voice-ai-production.up.railway.app

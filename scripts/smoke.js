@@ -15,12 +15,15 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  
 try {
   const health = await (await fetch(`${base}/health`)).json();
   check('GET /health', health.status === 'ok', health.mode);
+  check('health lists 6 services + 23 languages', health.services?.length === 6 && health.languages?.length === 23,
+    `services=${health.services?.length} languages=${health.languages?.length}`);
 
   const twiml = await (await fetch(`${base}/voice/incoming?lang=id`, { method: 'POST', body: 'CallSid=CA-test&From=%2B6281200000000' })).text();
   check('POST /voice/incoming returns ConversationRelay TwiML', twiml.includes('<ConversationRelay') && twiml.includes('id-ID') && twiml.includes('/ws'));
 
   const dash = await (await fetch(`${base}/dashboard`)).text();
   check('GET /dashboard renders', dash.includes('CareRelay') && dash.includes('Appointments'));
+  check('dashboard shows emergency services', /Pemadam|Fire/i.test(dash) && /Ambulance|Ambulans/i.test(dash));
 
   // --- WebSocket ConversationRelay simulation ---
   const messages = [];
@@ -79,6 +82,14 @@ try {
   const api = await (await fetch(`${base}/api/dashboard`)).json();
   check('GET /api/dashboard has 1 booking + 1 SMS queued', api.metrics.bookings === 1 && api.smsOutbox.length === 1,
     `bookings=${api.metrics.bookings} sms=${api.smsOutbox.length}`);
+
+  const sim = await (await fetch(`${base}/api/simulate`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ service: 'fire', lang: 'id', turns: ['Tolong, kebakaran di pasar', 'Jalan Merdeka 10, Jakarta', 'satu ruangan', 'tidak ada yang terjebak', 'tidak ada tabung gas'] }),
+  })).json();
+  check('POST /api/simulate fire ID -> incident', /^FR-/.test(sim.incident?.code || ''), sim.incident?.code);
+  const incidents = await (await fetch(`${base}/api/incidents?service=fire`)).json();
+  check('GET /api/incidents?service=fire filter', incidents.length === 1 && incidents[0].service === 'fire');
 } catch (err) {
   check('smoke run', false, String(err?.message || err));
 } finally {

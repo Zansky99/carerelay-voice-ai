@@ -2,7 +2,7 @@
 // With LLM_BASE_URL + LLM_API_KEY + LLM_MODEL (any OpenAI-compatible API), the LLM
 // classifies intent into a strict allowlist; deterministic safety rules ALWAYS win
 // (red-flag triage and booking writes never depend on the model).
-const INTENTS = ['book', 'triage', 'human', 'cancel', 'language', 'goodbye', 'unknown'];
+const INTENTS = ['book', 'triage', 'human', 'cancel', 'language', 'goodbye', 'fire', 'ambulance', 'police', 'disaster', 'utility', 'unknown'];
 
 export function llmConfigured(env = process.env) {
   return Boolean(env.LLM_BASE_URL && env.LLM_API_KEY && env.LLM_MODEL);

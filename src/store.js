@@ -4,10 +4,11 @@ import { createHash } from 'node:crypto';
 export const store = {
   sessions: new Map(),      // sessionId -> session
   appointments: new Map(),  // code -> appointment
+  incidents: new Map(),     // code -> incident (fire/ambulance/police/disaster/utility)
   smsOutbox: [],            // {to, body, status, at, providerId?}
   escalations: [],          // {sessionId, reason, at, lang}
   audit: [],                // {at, event, detail}
-  metrics: { calls: 0, prompts: 0, bookings: 0, escalations: 0, emergencies: 0, smsQueued: 0, smsSent: 0, interrupts: 0 },
+  metrics: { calls: 0, prompts: 0, bookings: 0, escalations: 0, emergencies: 0, smsQueued: 0, smsSent: 0, interrupts: 0, incidents: 0, incidentsByService: { clinic: 0, fire: 0, ambulance: 0, police: 0, disaster: 0, utility: 0 } },
 };
 
 export function audit(event, detail = {}) {
@@ -19,6 +20,10 @@ export function bookingCode(seed) {
   const h = createHash('sha256').update(String(seed)).digest('hex').slice(0, 6).toUpperCase();
   return `CR-${h}`;
 }
+export function incidentCode(prefix, seed) {
+  const h = createHash('sha256').update(String(seed)).digest('hex').slice(0, 6).toUpperCase();
+  return `${prefix}-${h}`;
+}
 
 export function redactPhone(p) {
   if (!p) return 'unknown';
@@ -27,7 +32,10 @@ export function redactPhone(p) {
 }
 
 export function resetStore() {
-  store.sessions.clear(); store.appointments.clear();
+  store.sessions.clear(); store.appointments.clear(); store.incidents.clear();
   store.smsOutbox.length = 0; store.escalations.length = 0; store.audit.length = 0;
-  Object.keys(store.metrics).forEach((k) => { store.metrics[k] = 0; });
+  Object.keys(store.metrics).forEach((k) => {
+    if (k === 'incidentsByService') Object.keys(store.metrics[k]).forEach((s) => { store.metrics[k][s] = 0; });
+    else store.metrics[k] = 0;
+  });
 }

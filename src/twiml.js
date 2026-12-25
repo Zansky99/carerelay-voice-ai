@@ -10,10 +10,14 @@ export function wsUrlFromBase(base) {
   return b.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:') + '/ws';
 }
 
-/** Inbound call: connect caller to ConversationRelay with EN/ID/ES language options. */
+/** Inbound call: connect caller to ConversationRelay with 23 language options. */
 export function incomingCallTwiml({ baseUrl, lang = 'en', env = process.env }) {
   const startLang = LANGUAGES[lang] ? lang : 'en';
-  const voices = { en: env.CR_VOICE_EN || 'en-US-Neural2-F', id: env.CR_VOICE_ID || 'id-ID-Standard-A', es: env.CR_VOICE_ES || 'es-ES-Neural2-A' };
+  const voices = Object.fromEntries(Object.entries(LANGUAGES).map(([key, v]) => [
+    key, env['CR_VOICE_' + key.toUpperCase()] || `${v.code}-Standard-A`,
+  ]));
+  voices.en = env.CR_VOICE_EN || 'en-US-Neural2-F';
+  voices.es = env.CR_VOICE_ES || 'es-ES-Neural2-A';
   const tts = env.CR_TTS_PROVIDER || 'Google';
   const stt = env.CR_TRANSCRIPTION_PROVIDER || 'Deepgram';
   const model = env.CR_SPEECH_MODEL || 'nova-2-general';
@@ -47,8 +51,8 @@ export function connectStatusTwiml({ handoffData, env = process.env }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <Response>
   <Say>${reason.startsWith('red-flag')
-    ? 'Our nurse team has been alerted. If this is an emergency, please hang up and call your local emergency number now.'
-    : 'Our nurse team has received your request and will call you back shortly. Thank you for calling CareRelay.'}</Say>
+    ? 'Our emergency team has been alerted. If this is an emergency, please hang up and call your local emergency number now.'
+    : 'Our team has received your request and will call you back shortly. Thank you for calling CareRelay.'}</Say>
   <Hangup />
 </Response>`;
 }

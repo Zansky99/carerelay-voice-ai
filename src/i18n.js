@@ -1,11 +1,9 @@
-// CareRelay i18n — add a language by adding one entry here + one <Language> in twiml.js.
-export const LANGUAGES = {
-  en: { code: 'en-US', label: 'English', dtmf: '1' },
-  id: { code: 'id-ID', label: 'Bahasa Indonesia', dtmf: '2' },
-  es: { code: 'es-ES', label: 'Español', dtmf: '3' },
-};
+// CareRelay i18n — 23 languages (languages.js) + full clinic dialogue EN/ID/ES.
+import { LANGUAGES, CORE, detectLanguage as detectLang, languageByName } from './languages.js';
+export { LANGUAGES, languageByName };
+export const detectLanguage = detectLang;
 
-export const STRINGS = {
+const FULL = {
   en: {
     welcome: 'Hello, this is CareRelay, your clinic hotline. I can check your symptoms, book an appointment, or connect you to a nurse. How can I help you today? Press 2 for Indonesian, 3 for Spanish, or 0 for a human.',
     askSymptom: 'I am sorry you are not feeling well. What is your main symptom? For example: fever, cough, stomach pain, headache, or injury.',
@@ -80,19 +78,10 @@ export const STRINGS = {
   },
 };
 
-export function t(lang) { return STRINGS[lang] || STRINGS.en; }
-
-const ID_WORDS = ['halo', 'saya', 'mau', 'tolong', 'demam', 'batuk', 'sakit', 'perut', 'kepala', 'janji', 'booking', 'perawat', 'bahasa indonesia', 'indonesia', 'pusing', 'mual', 'sesak', 'nyeri', 'dada', 'darah', 'anak', 'bayi', 'hari', 'minggu', 'terima kasih'];
-const ES_WORDS = ['hola', 'quiero', 'gracias', 'fiebre', 'tos', 'dolor', 'estómago', 'cabeza', 'cita', 'enfermera', 'español', 'espanol', 'pecho', 'sangre', 'niño', 'bebé', 'semana', 'reservar'];
-const EN_WORDS = ['hello', 'please', 'fever', 'cough', 'pain', 'headache', 'appointment', 'book', 'nurse', 'chest', 'blood', 'baby', 'child', 'week', 'thank'];
-
-export function detectLanguage(text, current = 'en') {
-  const s = ` ${(text || '').toLowerCase()} `;
-  if (/bahasa indonesia|indonesian/.test(s)) return 'id';
-  if (/español|espanol|spanish/.test(s)) return 'es';
-  if (/\benglish\b/.test(s)) return 'en';
-  const score = (words) => words.reduce((n, w) => n + (s.includes(w) ? 1 : 0), 0);
-  const scores = { id: score(ID_WORDS), es: score(ES_WORDS), en: score(EN_WORDS) };
-  const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
-  return best[1] >= 2 && best[0] !== current ? best[0] : (best[1] >= 2 ? best[0] : current);
+export function t(lang) {
+  const key = LANGUAGES[lang] ? lang : 'en';
+  // EN full strings are the fallback for clinic-only prompts; CORE (localized
+  // in all 23 languages) always wins for emergency/service strings.
+  return { ...FULL.en, ...(FULL[key] || {}), ...(CORE[key] || {}) };
 }
+export const STRINGS = FULL;

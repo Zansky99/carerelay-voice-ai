@@ -44,3 +44,39 @@ export function describeSlot(slot, lang = 'en') {
   const when = `${dayWord[slot.dayOffset] || slot.date} ${slot.date} ${slot.time}`;
   return { when, clinic: clinic.name, city: clinic.city, doctor: doctor.name, text: `${when}, ${clinic.name}, ${doctor.name}` };
 }
+
+// Sample emergency response network — fictional demo units on four continents.
+export const RESPONSE_UNITS = [
+  { id: 'fire-jkt', service: 'fire', name: 'Jakarta Fire & Rescue Station 1', city: 'Jakarta', country: 'Indonesia', languages: ['id', 'en'] },
+  { id: 'fire-nbo', service: 'fire', name: 'Nairobi Fire Brigade Central', city: 'Nairobi', country: 'Kenya', languages: ['en', 'sw'] },
+  { id: 'fire-mnl', service: 'fire', name: 'Manila Fire District Station 3', city: 'Manila', country: 'Philippines', languages: ['tl', 'en'] },
+  { id: 'fire-mex', service: 'fire', name: 'Bomberos Ciudad de México Estación Central', city: 'Mexico City', country: 'Mexico', languages: ['es', 'en'] },
+  { id: 'amb-jkt', service: 'ambulance', name: 'Jakarta Ambulance Unit A1', city: 'Jakarta', country: 'Indonesia', languages: ['id', 'en'] },
+  { id: 'amb-nbo', service: 'ambulance', name: 'Nairobi Ambulance Unit A1', city: 'Nairobi', country: 'Kenya', languages: ['en', 'sw'] },
+  { id: 'amb-mnl', service: 'ambulance', name: 'Manila Ambulance Unit A1', city: 'Manila', country: 'Philippines', languages: ['tl', 'en'] },
+  { id: 'amb-mex', service: 'ambulance', name: 'Ambulancia Ciudad de México Unidad A1', city: 'Mexico City', country: 'Mexico', languages: ['es', 'en'] },
+  { id: 'pol-jkt', service: 'police', name: 'Jakarta Police Response Unit P1', city: 'Jakarta', country: 'Indonesia', languages: ['id', 'en'] },
+  { id: 'pol-nbo', service: 'police', name: 'Nairobi Police Response Unit P1', city: 'Nairobi', country: 'Kenya', languages: ['en', 'sw'] },
+  { id: 'pol-mnl', service: 'police', name: 'Manila Police Response Unit P1', city: 'Manila', country: 'Philippines', languages: ['tl', 'en'] },
+  { id: 'pol-mex', service: 'police', name: 'Policía Ciudad de México Unidad P1', city: 'Mexico City', country: 'Mexico', languages: ['es', 'en'] },
+  { id: 'dis-jkt', service: 'disaster', name: 'Jakarta Disaster Relief Team D1', city: 'Jakarta', country: 'Indonesia', languages: ['id', 'en'] },
+  { id: 'dis-nbo', service: 'disaster', name: 'Nairobi Disaster Relief Team D1', city: 'Nairobi', country: 'Kenya', languages: ['en', 'sw'] },
+  { id: 'dis-mnl', service: 'disaster', name: 'Manila Disaster Relief Team D1', city: 'Manila', country: 'Philippines', languages: ['tl', 'en'] },
+  { id: 'dis-mex', service: 'disaster', name: 'Protección Civil Ciudad de México Equipo D1', city: 'Mexico City', country: 'Mexico', languages: ['es', 'en'] },
+  { id: 'uti-jkt', service: 'utility', name: 'Jakarta Utility Emergency Crew U1', city: 'Jakarta', country: 'Indonesia', languages: ['id', 'en'] },
+  { id: 'uti-nbo', service: 'utility', name: 'Nairobi Utility Emergency Crew U1', city: 'Nairobi', country: 'Kenya', languages: ['en', 'sw'] },
+  { id: 'uti-mnl', service: 'utility', name: 'Manila Utility Emergency Crew U1', city: 'Manila', country: 'Philippines', languages: ['tl', 'en'] },
+  { id: 'uti-mex', service: 'utility', name: 'Servicios de Emergencia Ciudad de México Cuadrilla U1', city: 'Mexico City', country: 'Mexico', languages: ['es', 'en'] },
+];
+export const SHELTERS = [
+  { id: 'sh-jkt', name: 'Jakarta Community Shelter Hall', city: 'Jakarta', country: 'Indonesia', capacity: 500 },
+  { id: 'sh-nbo', name: 'Nairobi Community Shelter Hall', city: 'Nairobi', country: 'Kenya', capacity: 400 },
+  { id: 'sh-mnl', name: 'Manila Evacuation Center', city: 'Manila', country: 'Philippines', capacity: 600 },
+  { id: 'sh-mex', name: 'Refugio Comunitario Ciudad de México', city: 'Mexico City', country: 'Mexico', capacity: 450 },
+];
+export const CITIES = [
+  { city: 'Jakarta', country: 'Indonesia', lat: -6.2, lon: 106.85 },
+  { city: 'Nairobi', country: 'Kenya', lat: -1.29, lon: 36.82 },
+  { city: 'Manila', country: 'Philippines', lat: 14.6, lon: 120.98 },
+  { city: 'Mexico City', country: 'Mexico', lat: 19.43, lon: -99.13 },
+];

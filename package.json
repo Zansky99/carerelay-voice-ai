@@ -1,6 +1,6 @@
 {
   "dependencies": {},
-  "description": "CareRelay \u2014 multilingual clinic triage and appointment hotline on Twilio ConversationRelay. Any phone. Any language. Care in minutes.",
+  "description": "CareRelay \u2014 one number for every emergency in 23 languages: clinic, fire, ambulance, police, disaster and utility relay on Twilio ConversationRelay.",
   "engines": {
     "node": ">=20"
   },
@@ -8,8 +8,11 @@
     "twilio",
     "conversation-relay",
     "voice-ai",
-    "healthcare",
-    "triage",
+    "emergency",
+    "fire",
+    "ambulance",
+    "police",
+    "disaster",
     "multilingual"
   ],
   "license": "MIT",
